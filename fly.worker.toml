@@ -1,0 +1,19 @@
+# Fly.io configuration for the CareerTrack background worker.
+# Deploy with: fly deploy --config fly.worker.toml --app careertrack-rgk-worker
+#
+# Required secrets (set once — values stored encrypted in Fly.io vault):
+#   fly secrets set SUPABASE_URL=... SUPABASE_SERVICE_KEY=... --app careertrack-rgk-worker
+#
+# Optional:
+#   fly secrets set WORKER_POLL_INTERVAL_MS=30000 --app careertrack-rgk-worker
+app = "careertrack-rgk-worker"
+primary_region = "sin"
+
+[build]
+  dockerfile = "Dockerfile.worker.fly"
+
+# No HTTP listener — the worker is a persistent background process.
+[[vm]]
+  memory = "512mb"
+  cpu_kind = "shared"
+  cpus = 1

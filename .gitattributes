@@ -1,0 +1,14 @@
+# Normalize line endings to LF on commit, convert to CRLF on Windows checkout.
+* text=auto eol=lf
+
+# Binary files — no line ending conversion.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff2 binary
+*.woff binary
+*.ttf binary
+*.pdf binary
+bun.lockb binary

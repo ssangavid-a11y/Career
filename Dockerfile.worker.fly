@@ -1,0 +1,39 @@
+# CareerTrack background worker — linux/amd64 (Fly.io)
+# Includes Playwright + Chromium for browser-based job scraping (Workday, iCIMS, Taleo).
+# Python adapters (crawl4ai, scrapling, scrapy) are NOT included; Crawlee is the
+# primary scraper in Fly.io production.
+FROM --platform=linux/amd64 ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV NODE_ENV=production
+WORKDIR /app
+
+# System deps: Node 22, Bun, Playwright/Chromium shared libs
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      curl ca-certificates gnupg unzip \
+      libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 \
+      libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 \
+      libpango-1.0-0 libcairo2 libasound2 libxshmfence1 libglib2.0-0 \
+      fonts-liberation \
+    && curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
+    && apt-get install -y nodejs \
+    && npm install -g bun@1.4.5 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Node dependencies (includes crawlee and playwright)
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile --production=false
+
+# Install Chromium for Playwright (amd64)
+RUN npx playwright install chromium --with-deps 2>/dev/null || true
+
+# Copy worker source (Bun executes TypeScript directly at runtime)
+COPY src/workers ./src/workers
+COPY src/lib ./src/lib
+COPY src/integrations ./src/integrations
+COPY tsconfig.json ./
+
+HEALTHCHECK --interval=60s --timeout=10s --start-period=30s --retries=3 \
+  CMD test -f /tmp/worker-alive || exit 1
+
+CMD ["bun", "run", "src/workers/job-worker.ts"]

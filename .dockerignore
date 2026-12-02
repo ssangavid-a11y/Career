@@ -1,0 +1,10 @@
+node_modules
+.output
+.vercel
+.claude
+.env
+.env.local
+.env.*.local
+*.log
+dist
+.git

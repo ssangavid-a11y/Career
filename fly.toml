@@ -1,0 +1,32 @@
+app = "careertrack-rgk"
+primary_region = "sin"
+
+[build]
+  dockerfile = "Dockerfile"
+  [build.args]
+    # Public (anon) keys baked into the client bundle at build time — not secrets.
+    # Update VITE_SITE_URL after first deploy to the actual fly.dev hostname.
+    VITE_SUPABASE_URL = "https://xrejqifkoyqtencnudni.supabase.co"
+    VITE_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_b_i5QSdCFukt63VzO5ygSA_z3KCsMQ7"
+    VITE_SITE_URL = "https://careertrack-rgk.fly.dev"
+    VITE_PORTFOLIO_BASE_URL = "https://careertrack-rgk.fly.dev"
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 1
+  processes = ["app"]
+
+  [[http_service.checks]]
+    grace_period = "15s"
+    interval = "30s"
+    method = "GET"
+    path = "/api/admin/health"
+    timeout = "10s"
+
+[[vm]]
+  memory = "256mb"
+  cpu_kind = "shared"
+  cpus = 1
